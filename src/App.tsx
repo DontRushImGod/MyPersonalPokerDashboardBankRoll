@@ -6,6 +6,7 @@ import { AuthScreen } from './components/AuthScreen';
 import { SessionForm } from './components/SessionForm';
 import { Statistics } from './components/Statistics';
 import { BankrollChart } from './components/BankrollChart';
+import { HeatmapCalendar } from './components/HeatmapCalendar';
 import { TournamentRadarChart } from './components/TournamentRadarChart';
 import { TournamentStats } from './components/TournamentStats';
 import { SiteDistribution } from './components/SiteDistribution';
@@ -132,6 +133,8 @@ function App() {
             sessions={sessions}
             bankrollGoal={goals ? parseFloat(goals.target_bankroll.toString()) : 10000}
           />
+
+          <HeatmapCalendar sessions={sessions} />
 
           <TournamentRadarChart sessions={sessions} />
 
