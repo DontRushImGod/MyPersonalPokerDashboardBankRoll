@@ -13,6 +13,7 @@ import { computeProgression } from '../lib/progression';
 
 interface ProgressionPanelProps {
   sessions: PokerSession[];
+  isPro: boolean;
 }
 
 function rankIcon(level: number) {
@@ -33,8 +34,8 @@ function rankGradient(level: number): string {
   return 'from-gray-400 to-gray-600';
 }
 
-export function ProgressionPanel({ sessions }: ProgressionPanelProps) {
-  const state = useMemo(() => computeProgression(sessions), [sessions]);
+export function ProgressionPanel({ sessions, isPro }: ProgressionPanelProps) {
+  const state = useMemo(() => computeProgression(sessions, isPro), [sessions, isPro]);
   const RankIcon = rankIcon(state.level);
   const xpPct = state.xpForNext > 0 ? (state.xpInLevel / state.xpForNext) * 100 : 0;
 

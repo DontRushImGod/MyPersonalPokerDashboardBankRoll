@@ -17,6 +17,8 @@ import { LoadingScreen } from './components/LoadingScreen';
 import { Footer } from './components/Footer';
 import { LegalModal, type LegalSection } from './components/LegalModal';
 import { useBankrollGoals } from './hooks/useBankrollGoals';
+import { usePlan } from './hooks/usePlan';
+import { PricingModal } from './components/PricingModal';
 import { GoalsPanel } from './components/GoalsPanel';
 import { GoalsSettingsModal } from './components/GoalsSettingsModal';
 import { ProgressionPanel } from './components/ProgressionPanel';
@@ -32,6 +34,9 @@ function App() {
   const [legalSection, setLegalSection] = useState<LegalSection | null>(null);
   const [goalsOpen, setGoalsOpen] = useState(false);
   const { goals, loading: goalsLoading, saving, saveGoals } = useBankrollGoals(user);
+  const { plan, isPro, loading: planLoading } = usePlan(user);
+  const [pricingOpen, setPricingOpen] = useState(false);
+  const openPricing = () => setPricingOpen(true);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -51,7 +56,7 @@ function App() {
   }
 
   if (!user) {
-    return <AuthScreen isDark={isDark} toggleDarkMode={toggleDarkMode} />;
+    return <AuthScreen isDark={isDark} toggleDarkMode={toggleDarkMode} onOpenPricing={openPricing} />;
   }
 
   if (sessionsLoading) {
@@ -77,6 +82,17 @@ function App() {
         )}
       </button>
 
+      {!isPro && !planLoading && (
+        <button
+          onClick={openPricing}
+          className="fixed top-20 right-6 z-40 flex items-center gap-1.5 px-3 py-2 rounded-full bg-gradient-to-r from-amber-500 to-yellow-500 text-white text-xs font-bold shadow-lg hover:shadow-xl hover:scale-105 transition-all"
+          title="Upgrade to Pro"
+        >
+          <Crown className="w-4 h-4" />
+          PRO
+        </button>
+      )}
+
       <div ref={menuRef} className="fixed top-6 right-20 z-40">
         <button
           onClick={() => setMenuOpen(!menuOpen)}
@@ -91,7 +107,29 @@ function App() {
               <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
                 {user.email}
               </p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 flex items-center gap-1">
+                {isPro ? (
+                  <>
+                    <Crown className="w-3 h-3 text-amber-500" />
+                    <span className="capitalize">{plan} member</span>
+                  </>
+                ) : (
+                  'Free plan'
+                )}
+              </p>
             </div>
+            {!isPro && (
+              <button
+                onClick={() => {
+                  setMenuOpen(false);
+                  openPricing();
+                }}
+                className="w-full px-4 py-3 text-left text-sm text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors flex items-center gap-2 font-medium"
+              >
+                <Crown className="w-4 h-4" />
+                Upgrade to Pro
+              </button>
+            )}
             <button
               onClick={handleSignOut}
               className="w-full px-4 py-3 text-left text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors flex items-center gap-2"
@@ -114,7 +152,7 @@ function App() {
         </header>
 
         <div className="space-y-6">
-          <ProgressionPanel sessions={sessions} />
+          <ProgressionPanel sessions={sessions} isPro={isPro} />
 
           {!goalsLoading && (
             <GoalsPanel
@@ -134,7 +172,7 @@ function App() {
             bankrollGoal={goals ? parseFloat(goals.target_bankroll.toString()) : 10000}
           />
 
-          <HeatmapCalendar sessions={sessions} />
+          <HeatmapCalendar sessions={sessions} isPro={isPro} onUpgrade={openPricing} />
 
           <TournamentRadarChart sessions={sessions} />
 
@@ -143,11 +181,11 @@ function App() {
             <SiteDistribution sessions={sessions} />
           </div>
 
-          <CoachInsights sessions={sessions} />
+          <CoachInsights sessions={sessions} isPro={isPro} onUpgrade={openPricing} />
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <BadgesPanel sessions={sessions} />
-            <ChallengesPanel sessions={sessions} />
+            <BadgesPanel sessions={sessions} isPro={isPro} onUpgrade={openPricing} />
+            <ChallengesPanel sessions={sessions} isPro={isPro} />
           </div>
 
           <SessionHistory sessions={sessions} onDelete={deleteSession} />
@@ -156,7 +194,7 @@ function App() {
 
       <SessionForm onSubmit={addSession} />
 
-      <Footer onOpenSection={setLegalSection} />
+      <Footer onOpenSection={setLegalSection} onOpenPricing={openPricing} />
       <LegalModal section={legalSection} onClose={() => setLegalSection(null)} />
       {goalsOpen && (
         <GoalsSettingsModal
@@ -165,6 +203,9 @@ function App() {
           onSave={saveGoals}
           onClose={() => setGoalsOpen(false)}
         />
+      )}
+      {pricingOpen && (
+        <PricingModal currentPlan={plan} onClose={() => setPricingOpen(false)} />
       )}
     </div>
   );

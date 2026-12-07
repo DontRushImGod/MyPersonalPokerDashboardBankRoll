@@ -9,6 +9,8 @@ import { computeProgression, type Rarity, type Badge } from '../lib/progression'
 
 interface BadgesPanelProps {
   sessions: PokerSession[];
+  isPro: boolean;
+  onUpgrade: () => void;
 }
 
 const ICONS: Record<string, typeof Trophy> = {
@@ -44,9 +46,10 @@ const RARITY_STYLES: Record<Rarity, { unlocked: string; locked: string; ring: st
   },
 };
 
-function BadgeCard({ badge }: { badge: Badge }) {
+function BadgeCard({ badge, isPro, onUpgrade }: { badge: Badge; isPro: boolean; onUpgrade: () => void }) {
   const Icon = ICONS[badge.icon] ?? Award;
   const styles = RARITY_STYLES[badge.rarity];
+  const showProLock = badge.proExclusive && !isPro;
   return (
     <div
       className={`relative rounded-lg border p-4 transition-all hover:shadow-md ${
@@ -55,6 +58,12 @@ function BadgeCard({ badge }: { badge: Badge }) {
           : `${styles.locked} border-gray-200 dark:border-gray-800`
       }`}
     >
+      {showProLock && (
+        <span className="absolute top-2 right-2 flex items-center gap-1 text-[9px] font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30 px-1.5 py-0.5 rounded">
+          <Crown className="w-3 h-3" />
+          Pro
+        </span>
+      )}
       <div className="flex items-start justify-between mb-2">
         <div
           className={`w-10 h-10 rounded-lg flex items-center justify-center ${
@@ -77,12 +86,20 @@ function BadgeCard({ badge }: { badge: Badge }) {
       <p className={`text-xs mt-1 ${badge.unlocked ? 'opacity-80' : 'text-gray-400 dark:text-gray-600'}`}>
         {badge.description}
       </p>
+      {showProLock && (
+        <button
+          onClick={onUpgrade}
+          className="mt-2 w-full py-1.5 rounded-md bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold transition-colors"
+        >
+          Unlock with Pro
+        </button>
+      )}
     </div>
   );
 }
 
-export function BadgesPanel({ sessions }: BadgesPanelProps) {
-  const state = useMemo(() => computeProgression(sessions), [sessions]);
+export function BadgesPanel({ sessions, isPro, onUpgrade }: BadgesPanelProps) {
+  const state = useMemo(() => computeProgression(sessions, isPro), [sessions, isPro]);
   const unlocked = state.badges.filter((b) => b.unlocked);
   const locked = state.badges.filter((b) => !b.unlocked);
 
@@ -112,7 +129,7 @@ export function BadgesPanel({ sessions }: BadgesPanelProps) {
                 </p>
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 mb-6">
                   {unlocked.map((b) => (
-                    <BadgeCard key={b.id} badge={b} />
+                    <BadgeCard key={b.id} badge={b} isPro={isPro} onUpgrade={onUpgrade} />
                   ))}
                 </div>
               </>
@@ -124,7 +141,7 @@ export function BadgesPanel({ sessions }: BadgesPanelProps) {
                 </p>
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
                   {locked.map((b) => (
-                    <BadgeCard key={b.id} badge={b} />
+                    <BadgeCard key={b.id} badge={b} isPro={isPro} onUpgrade={onUpgrade} />
                   ))}
                 </div>
               </>
