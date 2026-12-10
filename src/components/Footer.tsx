@@ -1,8 +1,9 @@
-import { Scale, Shield, Copy, AlertTriangle, Cookie, Mail, TrendingUp } from 'lucide-react';
+import { Scale, Shield, Copy, AlertTriangle, Cookie, Mail, TrendingUp, Crown } from 'lucide-react';
 import type { LegalSection } from './LegalModal';
 
 interface FooterProps {
   onOpenSection: (section: LegalSection) => void;
+  onOpenPricing?: () => void;
 }
 
 interface FooterLink {
@@ -20,7 +21,7 @@ const LINKS: FooterLink[] = [
   { section: 'contact', icon: Mail, label: 'Legal Notices' },
 ];
 
-export function Footer({ onOpenSection }: FooterProps) {
+export function Footer({ onOpenSection, onOpenPricing }: FooterProps) {
   return (
     <footer className="mt-12 border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950/40">
       <div className="container mx-auto px-4 py-10 max-w-7xl">
@@ -44,6 +45,15 @@ export function Footer({ onOpenSection }: FooterProps) {
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-8 gap-y-3">
+            {onOpenPricing && (
+              <button
+                onClick={onOpenPricing}
+                className="flex items-center gap-2 text-sm text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors text-left font-medium"
+              >
+                <Crown className="w-4 h-4 flex-shrink-0" />
+                Pricing
+              </button>
+            )}
             {LINKS.map((link) => {
               const Icon = link.icon;
               return (

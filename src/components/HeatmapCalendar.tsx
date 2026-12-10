@@ -1,9 +1,24 @@
 import { useMemo, useState } from 'react';
-import { Flame } from 'lucide-react';
+import { Flame, Lock, Crown } from 'lucide-react';
 import { PokerSession } from '../lib/supabase';
 
 interface HeatmapCalendarProps {
   sessions: PokerSession[];
+  isPro: boolean;
+  onUpgrade: () => void;
+}
+
+const FREE_MONTHS = 3;
+
+function freeCutoffStart(): Date {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), 1);
+}
+
+function freeRangeStart(): Date {
+  const cutoff = freeCutoffStart();
+  cutoff.setMonth(cutoff.getMonth() - (FREE_MONTHS - 1));
+  return cutoff;
 }
 
 interface DayCell {
@@ -47,7 +62,7 @@ const NEGATIVE_SCALE = [
 const ZERO_CLASS = 'bg-gray-100 dark:bg-gray-700/60';
 const FUTURE_CLASS = 'bg-transparent border border-dashed border-gray-200 dark:border-gray-800';
 
-export function HeatmapCalendar({ sessions }: HeatmapCalendarProps) {
+export function HeatmapCalendar({ sessions, isPro, onUpgrade }: HeatmapCalendarProps) {
   const [tooltip, setTooltip] = useState<{
     cell: DayCell;
     x: number;
@@ -128,6 +143,13 @@ export function HeatmapCalendar({ sessions }: HeatmapCalendarProps) {
     return { activeDays, netProfit, winningDays };
   }, [grid]);
 
+  const freeStart = useMemo(() => freeRangeStart(), []);
+  const isLockedCell = (cell: DayCell) => !isPro && cell.date < freeStart;
+  const lockedCellCount = useMemo(
+    () => grid.flat().filter((c) => c.inRange && isLockedCell(c)).length,
+    [grid, freeStart, isPro] // eslint-disable-line react-hooks/exhaustive-deps
+  );
+
   const CELL = 13;
   const GAP = 3;
 
@@ -200,12 +222,16 @@ export function HeatmapCalendar({ sessions }: HeatmapCalendarProps) {
                     {week.map((cell) => (
                       <div
                         key={cell.key}
-                        className={`rounded-[3px] ${scaleFor(cell)} ${
-                          cell.inRange ? 'hover:ring-2 hover:ring-blue-400 cursor-pointer' : ''
+                        className={`rounded-[3px] ${
+                          isLockedCell(cell)
+                            ? 'bg-gray-100 dark:bg-gray-800/40'
+                            : scaleFor(cell)
+                        } ${
+                          cell.inRange && !isLockedCell(cell) ? 'hover:ring-2 hover:ring-blue-400 cursor-pointer' : ''
                         } transition-shadow`}
                         style={{ width: CELL, height: CELL }}
                         onMouseEnter={(e) => {
-                          if (!cell.inRange) return;
+                          if (!cell.inRange || isLockedCell(cell)) return;
                           const rect = (e.target as HTMLElement).getBoundingClientRect();
                           setTooltip({ cell, x: rect.left, y: rect.top });
                         }}
@@ -228,6 +254,29 @@ export function HeatmapCalendar({ sessions }: HeatmapCalendarProps) {
               ))}
               <span>Profit</span>
             </div>
+
+            {lockedCellCount > 0 && (
+              <div className="mt-4 flex items-center justify-between gap-4 p-4 rounded-lg bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/40 dark:to-indigo-950/40 border border-blue-200 dark:border-blue-800">
+                <div className="flex items-center gap-3">
+                  <Lock className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0" />
+                  <div>
+                    <p className="text-sm font-semibold text-gray-900 dark:text-white">
+                      Unlock your full year of history
+                    </p>
+                    <p className="text-xs text-gray-600 dark:text-gray-400">
+                      {lockedCellCount} more days are waiting. Pro reveals your entire 12-month heatmap.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={onUpgrade}
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition-colors flex-shrink-0"
+                >
+                  <Crown className="w-4 h-4" />
+                  Upgrade
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>
