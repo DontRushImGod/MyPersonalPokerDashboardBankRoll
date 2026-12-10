@@ -1,25 +1,21 @@
 import { useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { Moon, Sun, Loader2, TrendingUp, Crown } from 'lucide-react';
+import { Moon, Sun, Loader2, TrendingUp } from 'lucide-react';
 import { Footer } from './Footer';
 import { LegalModal, type LegalSection } from './LegalModal';
-import { PricingModal } from './PricingModal';
 
 interface AuthScreenProps {
   isDark: boolean;
   toggleDarkMode: () => void;
-  onOpenPricing?: () => void;
 }
 
-export function AuthScreen({ isDark, toggleDarkMode, onOpenPricing }: AuthScreenProps) {
+export function AuthScreen({ isDark, toggleDarkMode }: AuthScreenProps) {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [legalSection, setLegalSection] = useState<LegalSection | null>(null);
-  const [pricingOpen, setPricingOpen] = useState(false);
-  const openPricing = onOpenPricing ?? (() => setPricingOpen(true));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -154,27 +150,12 @@ export function AuthScreen({ isDark, toggleDarkMode, onOpenPricing }: AuthScreen
               {mode === 'signin' ? 'Sign up' : 'Sign in'}
             </button>
           </p>
-
-          {(
-            <div className="mt-6 pt-5 border-t border-gray-200 dark:border-gray-700 text-center">
-              <button
-                onClick={openPricing}
-                className="inline-flex items-center gap-2 text-sm font-medium text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors"
-              >
-                <Crown className="w-4 h-4" />
-                View Pro plans — unlock the full coach, heatmap & badges
-              </button>
-            </div>
-          )}
         </div>
       </div>
       </div>
 
-      <Footer onOpenSection={setLegalSection} onOpenPricing={openPricing} />
+      <Footer onOpenSection={setLegalSection} />
       <LegalModal section={legalSection} onClose={() => setLegalSection(null)} />
-      {pricingOpen && !onOpenPricing && (
-        <PricingModal currentPlan="free" onClose={() => setPricingOpen(false)} />
-      )}
     </div>
   );
 }

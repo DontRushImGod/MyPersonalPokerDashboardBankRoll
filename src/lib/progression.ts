@@ -8,7 +8,6 @@ export interface Badge {
   description: string;
   icon: string;
   rarity: Rarity;
-  proExclusive: boolean;
   unlocked: boolean;
 }
 
@@ -262,7 +261,6 @@ interface BadgeDef {
   description: string;
   icon: string;
   rarity: Rarity;
-  proExclusive?: boolean;
   test: (s: BadgeStats) => boolean;
 }
 
@@ -285,19 +283,16 @@ const BADGE_DEFS: BadgeDef[] = [
   { id: 'variety_pack', name: 'Variety Pack', description: 'Play 3 different game types', icon: 'Shapes', rarity: 'rare', test: (s) => s.gameTypes.size >= 3 },
   { id: 'consistency', name: 'Consistent', description: 'Log 10 sessions in one month', icon: 'Target', rarity: 'rare', test: (s) => s.sessionsThisMonth >= 10 },
   { id: 'comeback', name: 'Comeback King', description: 'Recover from a loss into profit', icon: 'Rocket', rarity: 'epic', test: (s) => s.cameBackPositive },
-  { id: 'pro_elite', name: 'Elite Member', description: 'Pro exclusive — wear the crown', icon: 'Crown', rarity: 'legendary', proExclusive: true, test: () => false },
-  { id: 'pro_founder', name: 'Founding Member', description: 'Lifetime exclusive — there before everyone', icon: 'Medal', rarity: 'legendary', proExclusive: true, test: () => false },
 ];
 
-function computeBadges(stats: BadgeStats, isPro: boolean): Badge[] {
+function computeBadges(stats: BadgeStats): Badge[] {
   return BADGE_DEFS.map((d) => ({
     id: d.id,
     name: d.name,
     description: d.description,
     icon: d.icon,
     rarity: d.rarity,
-    proExclusive: d.proExclusive ?? false,
-    unlocked: !d.proExclusive && d.test(stats),
+    unlocked: d.test(stats),
   }));
 }
 
@@ -370,15 +365,15 @@ function computeChallenges(sessions: PokerSession[]): Challenge[] {
   ];
 }
 
-export function computeProgression(sessions: PokerSession[], isPro = false): ProgressionState {
-  const xp = sessions.reduce((sum, s) => sum + xpForSession(s), 0) * (isPro ? 1.25 : 1);
+export function computeProgression(sessions: PokerSession[]): ProgressionState {
+  const xp = sessions.reduce((sum, s) => sum + xpForSession(s), 0);
   const { level, xpInLevel, xpForNext } = levelFromXp(xp);
   const stats = computeBadgeStats(sessions);
-  const badges = computeBadges(stats, isPro);
+  const badges = computeBadges(stats);
   const { current, best } = computeStreaks(sessions);
 
   return {
-    xp: Math.round(xp),
+    xp,
     level,
     xpInLevel,
     xpForNext,

@@ -5,7 +5,6 @@ import { computeProgression, type Challenge } from '../lib/progression';
 
 interface ChallengesPanelProps {
   sessions: PokerSession[];
-  isPro: boolean;
 }
 
 function ChallengeRow({ challenge }: { challenge: Challenge }) {
@@ -65,8 +64,8 @@ function ChallengeRow({ challenge }: { challenge: Challenge }) {
   );
 }
 
-export function ChallengesPanel({ sessions, isPro }: ChallengesPanelProps) {
-  const state = useMemo(() => computeProgression(sessions, isPro), [sessions, isPro]);
+export function ChallengesPanel({ sessions }: ChallengesPanelProps) {
+  const state = useMemo(() => computeProgression(sessions), [sessions]);
   const daily = state.challenges.filter((c) => c.period === 'daily');
   const weekly = state.challenges.filter((c) => c.period === 'weekly');
   const completedCount = state.challenges.filter((c) => c.completed).length;
